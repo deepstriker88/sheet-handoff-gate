@@ -1,77 +1,28 @@
-# Sheet Handoff Gate
+# sheet-handoff-gate — 엑셀 파일 넘기기 전 위험 신호 검사
 
-## Desktop quick start
+## 한 줄 요약
+엑셀 파일(`.xlsx`)을 남에게 넘기기 전에 **숨은 시트·외부 링크·매크로·외부 연결** 같은 위험 신호가 있는지 세어 보고, 기준을 넘으면 실패시키는 검사기입니다.
 
-Build or obtain the reviewed `sheet-handoff-gate.pyz` file. On Windows with
-Python installed, open PowerShell in its directory and run:
+## 핵심 기능
+- 표준 레이아웃 XLSX·XLSM 파일을 한 번에 1~20개까지 검사합니다.
+- 숨은 시트, 외부 관계(링크), 외부 링크, VBA·매크로, 포함 개체·ActiveX, 연결·쿼리 표, 피벗 캐시 표시를 숫자로 셉니다.
+- 결과에는 파일 이름·셀 값·시트 이름이 나오지 않고, 몇 번째 파일에서 무엇이 몇 개 나왔는지만 보고합니다.
+- 기본 한도는 0(하나라도 있으면 실패)이고, 정책 JSON(`--policy`)으로 허용 개수를 정할 수 있습니다. 종료 코드: 0 통과, 1 초과, 2 검사 불가·입력 오류.
+- HTML 보고서(`--html`)와 데스크톱 창 모드(`--gui`)를 지원합니다.
 
-    py sheet-handoff-gate.pyz --gui
+## 사용법
+1. Python 3.11 이상을 준비합니다. 따로 설치할 것은 없습니다.
+2. GitHub 릴리스 v0.1.1 ZIP(`sheet-handoff-gate-0.1.1-local.zip`)을 풀고 실행합니다.
 
-On Linux/macOS:
+```sh
+python3 sheet-handoff-gate.pyz workbook.xlsx
+python3 sheet-handoff-gate.pyz --policy examples/strict.json workbook.xlsx
+```
 
-    python3 sheet-handoff-gate.pyz --gui
+## 현재 상태
+- **공개·운영 중:** 최신 릴리스 **v0.1.1**(2026-11-27). 무료 로컬 도구(MIT), 유료 구독 없음.
+- 저장소에 자동 테스트가 있으며, 2026-12-30 이 작업 환경(Python 3.12)에서 32개 모두 통과했습니다.
+- 주의: 셀 내용·주석·작성자·수식은 검사하지 않습니다. Excel의 Document Inspector나 회사 보안 절차를 대신하지 않습니다. 평범한 외부 하이퍼링크도 위험 신호로 잡힙니다.
 
-Choose local inputs, click Run check, or Try example to run a real synthetic
-fixture. View report shows the selected findings; Save report writes a new JSON or script-free HTML file
-only. The interface never uploads inputs or launches a payment flow. Tkinter
-must be available in your Python installation (it is optional on some Linux
-distributions). If unavailable or on a headless machine, use the existing CLI.
-The CLI needs no GUI dependencies. The GUI is a desktop interface, not a mobile
-browser inspector. Free local edition; no paid plan or subscription.
-
-
-A local, repeatable pre-handoff policy check for 1–20 standard-layout XLSX/XLSM workbooks.
-It reports numeric findings by input position, not filenames, cells, sheet names, external URLs
-or metadata values. No upload, Office application, formula evaluation, or macro execution.
-
-## Run
-Python 3.11+; no runtime dependencies. From a local source checkout:
-    python -m sheet_handoff_gate workbook.xlsx another.xlsx
-    python -m sheet_handoff_gate --policy examples/strict.json workbook.xlsx
-Build a deterministic, exclusive-output local zipapp with the Python standard library:
-    python build_zipapp.py /path/to/sheet-handoff-gate.pyz
-    python /path/to/sheet-handoff-gate.pyz workbook.xlsx
-
-Exit 0: every file passes the selected signal limits.
-Exit 1: one or more files exceed a policy limit.
-Exit 2: at least one file could not be inspected, or invocation/policy invalid.
-The default limits are zero; define all eight numeric limits in a version-1 JSON policy
-to permit intentionally accepted signals. An ordinary external hyperlink counts as an
-external relationship; this conservative rule may flag normal workbooks.
-
-## Scope and limits
-Checks sheet visibility, external relationship records, known external-link, VBA/macro,
-embedding/ActiveX, connection/query table and pivot cache part indicators. Macro declarations
-are counted as at least one indicator even without a conventional VBA part.
-Counts are selected package signals, not confirmed disclosure or malware counts. This is
-not a complete OOXML validator, DLP solution, formula audit or certification of safe content.
-Cells, comments, chart caches, document authors and formula text are not inspected.
-Does not remove or modify any data. Unconventional workbook paths, unsupported namespaces,
-encrypted archives, malformed inspected XML, and over-budget input are uninspected, not passed.
-Other unsupported or corrupt workbook content outside the inspected parts may not be detected.
-A passing report only attests that these limited checks stayed within the supplied limits.
-Do not substitute it for Excel Document Inspector or your organization's security process.
-
-Limits: 8 MiB compressed file, 64 MiB declared expanded size, 1,024 ZIP members,
-512 KiB central directory, 1 MiB per inspected XML, 4 MiB total inspected XML,
-20,000 XML elements and 32 levels per inspected part, 20 files per invocation.
-The tool does not extract members or follow external targets. Review numerical metadata before sharing.
-Use an updated Python runtime on a trusted system. No paid service or live billing is enabled.
-
-## Human-readable local report
-
-    python3 sheet-handoff-gate.pyz workbook.xlsx --html handoff-report.html
-
-The command writes a new script-free HTML report and preserves the CLI JSON and exit code.
-Choose a new filename outside inspected input folders; reports are not signed approvals.
-
-
-## Installation and support
-
-Extract the complete download ZIP; Windows uses the provided launcher or `py -3 -I -B sheet-handoff-gate.pyz --gui`. The CLI does not need Tkinter.
-
-Use synthetic or redacted inputs in bug reports. Optional support: https://buymeacoffee.com/eztoolgo (no entitlement or subscription).
-
-## Download and run
-
-Use the versioned download ZIP attached to the corresponding release. Extract the complete archive and open index.html for the local interface and setup steps. No account or subscription is required.
+## 더 보기
+- [CHANGELOG.md](CHANGELOG.md) · [SECURITY.md](SECURITY.md)
